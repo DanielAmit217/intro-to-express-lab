@@ -2,22 +2,21 @@ const express = require("express");
 
 const app = express();
 
-// app.get("/:urlName", (req, res) => {
-//   res.send(`Hello there, general ${req.params.urlName}`);
-// });
+app.get("/greetings/:username", (req, res) => {
+  const { username } = req.params;
+  res.send(`Hi there, ${username}`);
+});
 
 app.get("/roll/:number", (req, res) => {
-  const inputNum = req.params.number;
+  const inputNum = Number(req.params.number);
   // res.send(inputNum)
-  if (isNaN(inputNum)) {
-    res.send("that is not a number");
-  } else {
-    const getRandomNum = (max) => {
-      return Math.floor(Math.random() * max);
-    };
-    res.send(`You rolled a ${getRandomNum(inputNum)}`);
-  }
-  // res.send(`${req.params.number} is the number`)
+  if (Number.isNaN(inputNum)) {
+    return res.send("that is not a number");
+  } if(!Number.isInteger(inputNum) || inputNum < 0) {
+    return res.status(400).send("please specify a number");
+  };
+  const roll = Math.floor(Math.random() * (n+1));
+  res.send(`You got ${roll}`);
 });
 
 const collectibles = [
@@ -27,7 +26,7 @@ const collectibles = [
 ];
 
 app.get("/collectibles/:inputCollectible", (req, res) => {
-  const givenCollectible = req.params.inputCollectible;
+  const givenCollectible = Number(req.params.inputCollectible);
   collectibles.forEach((collectible) => {
     if (givenCollectible > collectibles.length) {
       res.send("This item is not in stock yet. Check back soon!");
@@ -52,20 +51,21 @@ const shoes = [
 ];
 
 app.get("/shoes", (req, res) => {
-
   const { minPrice, maxPrice, type } = req.query;
 
   let finalOutput = [...shoes];
 
   if (minPrice) {
     finalOutput = finalOutput.filter((shoe) => {
-      return (shoe.price >= minPrice);
+      return shoe.price >= minPrice;
     });
-  } if (maxPrice) {
+  }
+  if (maxPrice) {
     finalOutput = finalOutput.filter((shoe) => {
       return shoe.price <= maxPrice;
     });
-  } if (type) {
+  }
+  if (type) {
     finalOutput = finalOutput.filter((shoe) => {
       return shoe.type === type;
     });
@@ -75,9 +75,6 @@ app.get("/shoes", (req, res) => {
 
   res.send(finalOutput);
 });
-
-
-
 
 app.listen(3000, () => {
   console.log("Listening on port 3000");
